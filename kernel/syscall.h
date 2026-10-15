@@ -23,3 +23,4 @@
 #define SYS_sync   22
 
 #define SYS_wait2 23
+#define SYS_getprocs 24

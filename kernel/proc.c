@@ -760,3 +760,42 @@ procdump(void)
     printk("\n");
   }
 }
+// Copy information about existing processes to the caller.
+int
+getprocs(uint64 addr)
+{
+  struct proc *p;
+  struct proc *caller = myproc();
+  struct pstat info;
+  int count = 0;
+
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&wait_lock);
+    acquire(&p->lock);
+
+    if(p->state == UNUSED || p->state == USED){
+      release(&p->lock);
+      release(&wait_lock);
+      continue;
+    }
+
+    memset(&info, 0, sizeof(info));
+    info.pid = p->pid;
+    info.state = p->state;
+    info.size = p->sz;
+    info.ppid = p->parent ? p->parent->pid : 0;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+
+    release(&p->lock);
+    release(&wait_lock);
+
+    if(copyout(caller->pagetable, caller->sz,
+               addr + count * sizeof(info),
+               (char *)&info, sizeof(info)) < 0)
+      return -1;
+
+    count++;
+  }
+
+  return count;
+}

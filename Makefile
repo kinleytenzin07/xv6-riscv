@@ -148,6 +148,7 @@ UPROGS=\
 	$U/_sleep\
 	$U/_time1\
 	$U/_time\
+        $U/_matmul\
 	$U/_busy\
 	$U/_grind\
 	$U/_wc\
@@ -156,6 +157,7 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_ps
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
