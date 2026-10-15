@@ -159,7 +159,9 @@ UPROGS=\
 	$U/_sync\
 	$U/_ps\
 	$U/_pexec\
-        $U/_priotest
+       	$U/_priotest\
+	$U/_agebusy
+
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 
