@@ -125,7 +125,7 @@ found:
   p->pid = allocpid();
   p->cputime = 0;
   p->state = USED;
-
+  p->priority = 0;
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
@@ -275,7 +275,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
-
+  np->priority = p->priority;
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
 
@@ -781,6 +781,7 @@ getprocs(uint64 addr)
 
     memset(&info, 0, sizeof(info));
     info.pid = p->pid;
+    info.priority = p->priority;
     info.state = p->state;
     info.size = p->sz;
     info.ppid = p->parent ? p->parent->pid : 0;

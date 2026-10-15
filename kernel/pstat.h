@@ -11,6 +11,7 @@ struct rusage {
 
 struct pstat {
   int pid;
+  int priority;
   enum procstate state;
   uint64 size;
   int ppid;

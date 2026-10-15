@@ -6,7 +6,7 @@
 int
 main(int argc, char **argv)
 {
-  struct pstat uproc[NPROC];
+  static struct pstat uproc[NPROC];
   int nprocs;
   int i;
   char *state;
@@ -21,12 +21,12 @@ main(int argc, char **argv)
   if (nprocs < 0)
     exit(-1);
 
-  printf("pid\tstate\t\tsize\tppid\tname\n");
-  for (i=0; i<nprocs; i++) {
+  printf("pid\tstate\t\tsize\tppid\tpriority\tname\n");
+  for(i = 0; i < nprocs; i++) {
     state = states[uproc[i].state];
-    printf("%d\t%s\t%lu\t%d\t%s\n",
+    printf("%d\t%s\t%lu\t%d\t%d\t\t%s\n",
            uproc[i].pid, state, uproc[i].size,
-           uproc[i].ppid, uproc[i].name);
+           uproc[i].ppid, uproc[i].priority, uproc[i].name);
   }
 
   exit(0);
