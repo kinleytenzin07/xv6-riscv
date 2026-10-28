@@ -163,6 +163,52 @@ main(void)
       cmd++;
     if (*cmd == '\n') // is a blank command
       continue;
+        if(strcmp(cmd, "getpriority\n") == 0 ||
+       strcmp(cmd, "getpriority") == 0){
+      printf("Shell priority: %d\n", getpriority());
+      continue;
+    }
+
+    int matched = 0;
+    char *keyword = "setpriority";
+    while(matched < 11 && cmd[matched] == keyword[matched])
+      matched++;
+
+    if(matched == 11 &&      
+     (cmd[11] == ' ' || cmd[11] == '\t' ||
+        cmd[11] == '\n' || cmd[11] == 0)){
+      char *arg = cmd + 11;
+      int value = 0;
+      int valid = 1;
+
+      while(*arg == ' ' || *arg == '\t')
+        arg++;
+
+      if(*arg < '0' || *arg > '9')
+        valid = 0;
+
+      while(*arg >= '0' && *arg <= '9'){
+        value = value * 10 + (*arg - '0');
+        if(value > 49){
+          valid = 0;
+          break;
+        }
+        arg++;
+      }
+
+      while(*arg == ' ' || *arg == '\t')
+        arg++;
+
+      if(*arg != '\n' && *arg != 0)
+        valid = 0;
+
+      if(!valid || setpriority(value) < 0)
+        fprintf(2, "Usage: setpriority 0-49\n");
+      else
+        printf("Shell priority: %d\n", getpriority());
+
+      continue;
+    }
     if (cmd[0] == 'c' && cmd[1] == 'd' && cmd[2] == ' ') {
       // Chdir must be called by the parent, not the child.
       cmd[strlen(cmd) - 1] = 0; // chop \n

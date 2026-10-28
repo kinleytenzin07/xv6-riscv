@@ -536,10 +536,23 @@ scheduler(void)
       int index = (next + i) % NPROC;
       p = &proc[index];
       acquire(&p->lock);
-      if(p->state == RUNNABLE && p->priority > bestprio){
-        best = p;
-        bestprio = p->priority;
-        bestindex = index;
+      if(p->state == RUNNABLE){
+        int effective = p->priority;
+
+#if AGING_ENABLED
+        uint age = ticks - p->readytime;
+        uint boost = age / AGING_INTERVAL;
+        if(boost > MAX_EFFECTIVE_PRIORITY - effective)
+          effective = MAX_EFFECTIVE_PRIORITY;
+        else
+          effective += boost;
+#endif
+
+        if(effective > bestprio){
+          best = p;
+          bestprio = effective;
+          bestindex = index;
+        }
       }
       release(&p->lock);
     }
